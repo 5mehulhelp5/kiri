@@ -13,6 +13,12 @@ A log of every merged bug fix in Kiri, newest first, together with any later bug
 
 ## Fixes
 
+### #1681 UI: sidebar, Compose has its own icon instead of the images' one (unreleased)
+- Fixes: no issue (Compose and Images both had the layers icon, so the folded sidebar showed the same icon twice; Compose projects now wear the new icon in the lists and on their pages too)
+- Caused: none known
+- Caused by: -
+- Check: `tests/ui/nav-icons.js`
+
 ### #1561 Builder: fetch base images through the proxy `docker pull` uses (unreleased)
 - Fixes: #1531 (Kiri's BuildKit builder got the proxy only with "Pass to containers" on, so behind a proxy `docker pull` worked and `docker build` timed out on the base image; the builder now gets it at each start, with Kiri's mirror in `NO_PROXY`, and an idle one restarts at the next build when the proxy has changed)
 - Caused: none known

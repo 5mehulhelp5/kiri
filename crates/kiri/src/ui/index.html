@@ -3117,7 +3117,7 @@ html[dir="rtl"] .ws-split.mode-table .dr-pane { box-shadow: 8px 0 28px rgba(0, 0
   <div class="navlabel" id="docker-label">Docker<button class="kwrench" id="theme-toggle"><svg class="i" viewBox="0 0 256 256"></svg></button></div>
   <nav>
     <button data-view="containers"><svg class="i" viewBox="0 0 256 256" data-ph="cube"></svg><span class="lbl" data-i18n="Containers">Containers</span><span class="count" id="n-containers">0</span></button>
-    <button data-view="compose"><svg class="i" viewBox="0 0 256 256" data-ph="stack"></svg><span class="lbl">Compose</span><span class="count" id="n-compose"></span></button>
+    <button data-view="compose"><svg class="i" viewBox="0 0 256 256" data-ph="compose"></svg><span class="lbl">Compose</span><span class="count" id="n-compose"></span></button>
     <button data-view="images"><svg class="i" viewBox="0 0 256 256" data-ph="stack"></svg><span class="lbl" data-i18n="Images">Images</span><span class="count" id="n-images">0</span></button>
     <button data-view="volumes"><svg class="i" viewBox="0 0 256 256" data-ph="database"></svg><span class="lbl" data-i18n="Volumes">Volumes</span><span class="count" id="n-volumes">0</span></button>
     <button data-view="networks"><svg class="i" viewBox="0 0 256 256" data-ph="network"></svg><span class="lbl" data-i18n="Networks">Networks</span><span class="count" id="n-networks">0</span></button>
@@ -4716,7 +4716,7 @@ function renderDetail(content = $("content"), inDrawer = false) {
   const id = String(c.ImageID || "").startsWith("sha256:") ? c.ImageID : "";
   const facts = [[tr("Image"), `<span title="${esc(c.Image)}">${esc(refLabel(c.Image))}</span>`],
     id && [tr("ID"), `<span class="mono" title="${esc(id)}">sha256:${esc(id.slice(7, 19))}</span>${copyBtn(id, tr("image ID"))}`],
-    project && ["Compose", `<span class="cproj"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="${PH.stack}"/></svg>${esc(project)}</span>`]].filter(Boolean);
+    project && ["Compose", `<span class="cproj"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="${PH.compose}"/></svg>${esc(project)}</span>`]].filter(Boolean);
   const heading = `<div class="dhead">
       <div class="tile-wrap">${tile(c.icon, "cube")}${reachable ? `<span class="kbadge" title="${tr("Reachable at {url}", { url: esc(domain) })}">${KDOT}</span>` : ""}</div>
       <div class="who"><b>${esc(d.name)}</b></div>
@@ -6949,7 +6949,7 @@ function groupRow(project, members, o = {}) {
   // Start all, Stop all, and the ⋯ for Restart all and Remove project: rolling till the engine is done (groupActing).
   const busy = ui.gacting.get(project)?.action, roll = (...a) => (a.includes(busy) ? " rolling" : "");
   return `<tr class="row group" data-group="${p}" aria-expanded="${open}">
-    <td colspan="${shareOn() ? 7 : 6}" data-fill><div class="name">${foldBtn(open, open ? tr("Hide {name}'s containers", { name: p }) : tr("Show {name}'s containers", { name: p }))}<div class="tile"><svg viewBox="0 0 256 256"><path d="${PH.stack}"/></svg></div>
+    <td colspan="${shareOn() ? 7 : 6}" data-fill><div class="name">${foldBtn(open, open ? tr("Hide {name}'s containers", { name: p }) : tr("Show {name}'s containers", { name: p }))}<div class="tile"><svg viewBox="0 0 256 256"><path d="${PH.compose}"/></svg></div>
       <div>${name}<div class="sub-name">${o.sub ?? `${rlm()}Compose · ${tr("{running} of {all} running", { running, all: members.length })}`}</div></div></div></td>
     <td class="actions"><div class="acts-row">
       ${running < members.length ? ibtn("play", tr("Start all"), `data-g="start" data-project="${p}"`, "go" + roll("start")) : o.idle || ""}
@@ -7203,7 +7203,7 @@ function renderComposePage() {
   setHTML($("title"), html`<span class="crumb"><button data-cmpback>Compose</button><span aria-hidden="true">›</span><span title="${p.name}">${p.name}</span></span>`);
   $("subtitle").textContent = "";
   const key = `${p.name}/${cmp.tab}`;
-  const head = html`<div class="tile cmp">${raw(svgOf("stack"))}</div><div class="who"><b title="${p.name}">${p.name}</b></div>${raw(cmpPill(p))}<span class="spacer"></span>
+  const head = html`<div class="tile cmp">${raw(svgOf("compose"))}</div><div class="who"><b title="${p.name}">${p.name}</b></div>${raw(cmpPill(p))}<span class="spacer"></span>
       <span class="acts-row">${raw(cmpProjBtns(p).join(""))}</span>
       <dl class="dfacts"><div><dt>${tr("File")}</dt><dd class="mono" title="${p.files?.[0] || ""}">${p.files?.[0] || "—"}</dd></div><div><dt>${tr("Services")}</dt><dd>${cmpSvcCount(p)}</dd></div><div><dt>${tr("Network")}</dt><dd>${raw(cmpNet(p))}</dd></div>${p.updated ? raw(`<div><dt>${tr("Created")}</dt><dd title="${tr("Newest container created {time}", { time: ago(p.updated) })}">${ago(p.updated)}</dd></div>`) : ""}</dl>`;
   const sf = (k, label, dot, n, bad) => n || cmp.sfilter === k ? `<button class="ltab${bad && n ? " bad" : ""}" data-cmpsf="${k}" aria-pressed="${cmp.sfilter === k}">${dot ? `<i class="${dot}"></i>` : ""}${tr(label)}<span class="n">${n}</span></button>` : "";

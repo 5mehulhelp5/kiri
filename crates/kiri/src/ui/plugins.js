@@ -2102,7 +2102,7 @@ function permRows(p) {
   }
   const say = (a) => a.map((x) => plEsc(x.replace(/[.\s]+$/, "")) + ".").join(" ");
   const rows = [];
-  if (g.ctr.length) rows.push(["cube", g.ctr.every((x) => /container/.test(x)) ? "Your containers" : "Your containers, images and more", say(g.ctr)]);
+  if (g.ctr.length) rows.push(["container", g.ctr.every((x) => /container/.test(x)) ? "Your containers" : "Your containers, images and more", say(g.ctr)]);
   const all = (Array.isArray(p.sites) ? p.sites : []).filter((x) => typeof x === "string" && x);
   // The engine's "Reach ..." line names these same sites; the row says them with the settings ones in words.
   const sites = all.filter((x) => !x.startsWith("$")), fromSettings = all.length - sites.length;

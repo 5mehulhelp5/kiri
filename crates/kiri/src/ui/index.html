@@ -3116,7 +3116,7 @@ html[dir="rtl"] .ws-split.mode-table .dr-pane { box-shadow: 8px 0 28px rgba(0, 0
 
   <div class="navlabel" id="docker-label">Docker<button class="kwrench" id="theme-toggle"><svg class="i" viewBox="0 0 256 256"></svg></button></div>
   <nav>
-    <button data-view="containers"><svg class="i" viewBox="0 0 256 256" data-ph="cube"></svg><span class="lbl" data-i18n="Containers">Containers</span><span class="count" id="n-containers">0</span></button>
+    <button data-view="containers"><svg class="i" viewBox="0 0 256 256" data-ph="container"></svg><span class="lbl" data-i18n="Containers">Containers</span><span class="count" id="n-containers">0</span></button>
     <button data-view="compose"><svg class="i" viewBox="0 0 256 256" data-ph="stack"></svg><span class="lbl">Compose</span><span class="count" id="n-compose"></span></button>
     <button data-view="images"><svg class="i" viewBox="0 0 256 256" data-ph="stack"></svg><span class="lbl" data-i18n="Images">Images</span><span class="count" id="n-images">0</span></button>
     <button data-view="volumes"><svg class="i" viewBox="0 0 256 256" data-ph="database"></svg><span class="lbl" data-i18n="Volumes">Volumes</span><span class="count" id="n-volumes">0</span></button>
@@ -3524,6 +3524,8 @@ setInterval(() => {
 }, 1000);
 /* Kubernetes' wheel, as in the image catalog (Simple Icons). */
 const K8S_LOGO = "M10.2 14.3l0 0-1 2.4a5.2 5.2 0 0 1-2.1-2.6l2.6-.4 0 0a.4.4 0 0 1 .5.6zm-.8-2.1a.4.4 0 0 0 .2-.8l0 0L7.6 9.7a5.1 5.1 0 0 0-.7 3.3l2.5-.7 0 0zm1.1-2a.4.4 0 0 0 .7-.3l0 0 .1-2.6a5.1 5.1 0 0 0-3 1.4l2.1 1.5 0 0zm.8 2.8l.7.3.7-.3.2-.8-.5-.6h-.8l-.5.6.2.8zm1.5-3.1a.4.4 0 0 0 .7.3l0 0 2.1-1.5a5.2 5.2 0 0 0-3-1.4l.1 2.6 0 0zm10.9 6l-5.8 7.2a1.6 1.6 0 0 1-1.2.6l-9.3 0a1.6 1.6 0 0 1-1.2-.6l-5.8-7.2a1.6 1.6 0 0 1-.3-1.3L2.1 5.6c.1-.5.4-.9.9-1.1L11.3.5a1.6 1.6 0 0 1 1.4 0l8.3 4c.4.2.8.6.9 1.1l2.1 9c.1.5 0 1-.3 1.3zm-3.3-2.1c0 0-.1 0-.1 0-.2 0-.3 0-.5 0-.3 0-.6-.1-.9-.1-.1 0-.2-.2-.2-.2l-.2-.1a6.5 6.5 0 0 0-.1-2.3 6.5 6.5 0 0 0-.9-2.2c.1 0 .1-.1.2-.2 0-.1 0-.2.1-.3.2-.2.4-.3.7-.5.1-.1.3-.1.4-.2 0 0 .1-.1.1-.1.2-.2.3-.5.1-.7-.2-.2-.5-.2-.7 0 0 0-.1.1-.1.1-.1.1-.2.2-.3.3-.2.2-.5.5-.7.6-.1.1-.2 0-.3 0l-.2.1a6.5 6.5 0 0 0-4.1-2l0-.2c-.1-.1-.1-.1-.2-.2 0-.3 0-.6.1-.9 0-.2.1-.3.1-.5 0 0 0-.1 0-.1 0-.3-.2-.6-.5-.6-.3 0-.5.2-.5.6l0 0c0 0 0 .1 0 .1 0 .2 0 .3.1.5 0 .3.1.6.1.9a.5.5 0 0 1-.2.3l0 .2a6.4 6.4 0 0 0-4.2 2 8.4 8.4 0 0 1-.2-.1c-.1 0-.2 0-.3 0-.2-.1-.4-.4-.7-.6-.1-.1-.2-.2-.3-.3 0 0-.1-.1-.1-.1a.6.6 0 0 0-.3-.1.5.5 0 0 0-.4.2c-.2.2-.1.5.1.7l0 0 .1.1c.1.1.3.2.4.2.3.2.5.3.7.5.1.1.1.2.1.3l.2.1a6.5 6.5 0 0 0-1 4.5l-.2.1c-.1.1-.1.2-.2.2-.3.1-.5.1-.9.1-.2 0-.3 0-.5 0 0 0-.1 0-.1 0l0 0 0 0c-.3.1-.5.3-.4.6.1.3.3.4.6.4l0 0 0 0 .1 0c.2 0 .3-.1.4-.2.3-.1.6-.2.9-.3.1 0 .2.1.3.1l.2 0a6.5 6.5 0 0 0 2.9 3.6l-.1.2c0 .1.1.2 0 .3-.1.3-.3.5-.5.8-.1.1-.2.2-.3.4 0 0 0 .1-.1.1-.1.3 0 .6.2.7.2.1.6 0 .7-.3v0c0 0 0-.1.1-.1.1-.2.1-.3.1-.5.1-.3.2-.7.4-.9.1-.1.1-.1.2-.1l.1-.2a6.5 6.5 0 0 0 4.6 0l.1.2c.1 0 .2 0 .3.2.1.2.2.5.3.8.1.2.1.3.1.5 0 0 0 .1.1.1.1.3.4.4.7.3.2-.1.3-.4.2-.7 0 0 0-.1-.1-.1-.1-.2-.2-.3-.3-.4-.2-.3-.3-.5-.4-.8 0-.1 0-.2 0-.3 0 0-.1-.1-.1-.2a6.5 6.5 0 0 0 2.9-3.6c.1 0 .2 0 .2 0 .1-.1.1-.1.3-.1.3 0 .5.1.9.3.2.1.3.1.4.2 0 0 .1 0 .1 0l0 0 0 0c.3.1.6-.1.6-.4.1-.3-.1-.5-.4-.6zM16.4 9.7l-1.9 1.7v0a.4.4 0 0 0 .2.8l0 0 2.5.7a5.2 5.2 0 0 0-.1-1.7A5.2 5.2 0 0 0 16.4 9.7zm-4 5.3a.4.4 0 0 0-.4-.2.4.4 0 0 0-.4.2h0l-1.3 2.3a5.2 5.2 0 0 0 3.3 0l-1.3-2.3h0zm1.9-1.3a.4.4 0 0 0-.3 0 .4.4 0 0 0-.2.6l0 0 1 2.4a5.2 5.2 0 0 0 2.1-2.6l-2.6-.4 0 0z";
+// Kubernetes itself, in the text's colour; a pod has PH.pods.
+const k8sLogo = (cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${K8S_LOGO}"/></svg>`;
 /* The image's brand logo in its own colour (dark brand colours are lifted so
    they stay visible), or a Phosphor icon when the catalog has no logo. */
 function tile(icon, fallback = "stack") {
@@ -4718,7 +4720,7 @@ function renderDetail(content = $("content"), inDrawer = false) {
     id && [tr("ID"), `<span class="mono" title="${esc(id)}">sha256:${esc(id.slice(7, 19))}</span>${copyBtn(id, tr("image ID"))}`],
     project && ["Compose", `<span class="cproj"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="${PH.stack}"/></svg>${esc(project)}</span>`]].filter(Boolean);
   const heading = `<div class="dhead">
-      <div class="tile-wrap">${tile(c.icon, "cube")}${reachable ? `<span class="kbadge" title="${tr("Reachable at {url}", { url: esc(domain) })}">${KDOT}</span>` : ""}</div>
+      <div class="tile-wrap">${tile(c.icon, "container")}${reachable ? `<span class="kbadge" title="${tr("Reachable at {url}", { url: esc(domain) })}">${KDOT}</span>` : ""}</div>
       <div class="who"><b>${esc(d.name)}</b></div>
       ${statusPill(c)}
       ${reachable ? localChip(domain) + copyBtn(domain, tr("address")) : ""}
@@ -6150,7 +6152,7 @@ function clearGpuChecked() {
 
 function renderSettings() {
   const curTab = prefs.tab || "general";
-  const tab = (id, icon, label) => `<button data-stab="${id}" aria-current="${curTab === id}"><svg class="i" viewBox="0 0 256 256"><path d="${PH[icon]}"/></svg>${label}</button>`;
+  const tab = (id, icon, label) => `<button data-stab="${id}" aria-current="${curTab === id}">${icon === "k8s" ? k8sLogo() : `<svg class="i" viewBox="0 0 256 256"><path d="${PH[icon]}"/></svg>`}${label}</button>`;
   const generalPane = () => {
     const sysName = LANGS.find(([id]) => id === resolveLang("system"))?.[1] || "English";
     const startAtLogin = prefs.startAtLogin ?? !LINUX;
@@ -6499,7 +6501,7 @@ function renderSettings() {
     ui.layoutHighlight = false;
   }
   const body = curTab === "diagnostics" ? diagPane() : curTab === "about" ? aboutPane() : curTab === "domains" ? domainsPane() : curTab === "resources" ? `<div class="panes">${enginePane()}${resourcesPane()}${wslPane()}</div>` : curTab === "gpu" ? gpuPane() : curTab === "storage" ? storagePane() : curTab === "network" ? networkPane() : curTab === "builds" ? buildsPane() : curTab === "registries" ? `<div class="panes">${loginsOn() ? registriesPane() : ""}${regListPane("insecure")}${regListPane("mirrors")}</div>` : curTab === "kubernetes" ? kubernetesPane() : curTab === "import" ? importPane() : curTab === "appearance" ? appearancePane() : generalPane();
-  const html = `<div class="settings"><div class="tabs">${tab("general", "sliders", tr("General"))}${tab("appearance", "textaa", `${tr("Appearance")}${layoutNew() ? `<span class="new-pill">${tr("New")}</span>` : ""}`)}${tab("resources", "stack", tr("Resources"))}${tab("gpu", "circuitry", `GPU<span class="tag beta">${tr("Beta")}</span>`)}${tab("storage", "harddrive", tr("Storage"))}${tab("network", "globe", tr("Network"))}${tab("builds", "hammer", tr("Builds"))}${tab("registries", "lock", tr("Registries"))}${tab("kubernetes", "pods", "Kubernetes")}${tab("import", "stack", tr("Import"))}${tab("domains", "network", tr("Domains"))}${tab("diagnostics", "bug", tr("Diagnostics"))}${tab("about", "info", tr("About"))}</div>
+  const html = `<div class="settings"><div class="tabs">${tab("general", "sliders", tr("General"))}${tab("appearance", "textaa", `${tr("Appearance")}${layoutNew() ? `<span class="new-pill">${tr("New")}</span>` : ""}`)}${tab("resources", "stack", tr("Resources"))}${tab("gpu", "circuitry", `GPU<span class="tag beta">${tr("Beta")}</span>`)}${tab("storage", "harddrive", tr("Storage"))}${tab("network", "globe", tr("Network"))}${tab("builds", "hammer", tr("Builds"))}${tab("registries", "lock", tr("Registries"))}${tab("kubernetes", "k8s", "Kubernetes")}${tab("import", "stack", tr("Import"))}${tab("domains", "network", tr("Domains"))}${tab("diagnostics", "bug", tr("Diagnostics"))}${tab("about", "info", tr("About"))}</div>
     <div class="settings-body">${body}</div></div>`;
   // The container lists arrive every few seconds; rebuilding an unchanged page
   // closes an open menu. The font menus list names in the interface font: an
@@ -6618,12 +6620,12 @@ function show(view) {
 }
 
 const empty = {
-  containers: { title: "No containers yet", body: "Containers you start with <code>docker run</code> or Compose show up here, with the <code>{context}</code> context.", vars: { context: "kiri" }, art: "cube" },
+  containers: { title: "No containers yet", body: "Containers you start with <code>docker run</code> or Compose show up here, with the <code>{context}</code> context.", vars: { context: "kiri" }, art: "container" },
   images: { title: "No images yet", body: "Images you pull or build show up here: <code>docker pull alpine</code>, or search above.", art: "stack" },
   volumes: { title: "No volumes yet", body: "Named volumes from <code>docker volume create</code> or <code>-v name:/path</code> show up here.", art: "database" },
   networks: { title: "No networks yet", body: "Networks you create with <code>docker network create</code> show up here.", art: "network" },
   builds: { title: "No builds yet", body: "Builds you run with <code>docker build</code> show up here, with each step's time, cache and output.", art: "hammer" },
-  stopped: { title: "Kiri is not running", body: "Start it to run containers. It starts in a fraction of a second and sleeps when idle.", art: "cube" },
+  stopped: { title: "Kiri is not running", body: "Start it to run containers. It starts in a fraction of a second and sleeps when idle.", art: "container" },
 };
 /* i18n */ void [tr("No containers yet"), tr("Containers you start with <code>docker run</code> or Compose show up here, with the <code>{context}</code> context."), tr("No images yet"), tr("Images you pull or build show up here: <code>docker pull alpine</code>, or search above."), tr("No volumes yet"), tr("Named volumes from <code>docker volume create</code> or <code>-v name:/path</code> show up here."), tr("No networks yet"), tr("Networks you create with <code>docker network create</code> show up here."), tr("No builds yet"), tr("Builds you run with <code>docker build</code> show up here, with each step's time, cache and output."), tr("Kiri is not running"), tr("Start it to run containers. It starts in a fraction of a second and sleeps when idle.")];
 
@@ -6902,7 +6904,7 @@ function renderContainers() {
   // A Compose project's containers are in Compose only; the list says how many, with a link there.
   const items = sortBy(listed("containers"), "containers", CONTAINER_SORT), inCmp = kept("compose").length;
   const link = (s) => s.replace("<a>", '<button type="button" class="lnk" data-ctrcompose>').replace("</a>", "</button>");
-  if (!kept("containers").length && inCmp) return setHTML($("content"), html`<div class="empty ctr-allcmp"><div><svg class="i art" viewBox="0 0 256 256"><path d="${raw(PH.cube)}"/></svg>
+  if (!kept("containers").length && inCmp) return setHTML($("content"), html`<div class="empty ctr-allcmp"><div><svg class="i art" viewBox="0 0 256 256"><path d="${raw(PH.container)}"/></svg>
     <h3>${raw(link(trn(inCmp, "Your only container is in a <a>Compose project</a>", "All {n} containers are in <a>Compose projects</a>")))}</h3></div></div>`);
   if (!kept("containers").length) return renderEmpty("containers");
   if (!items.length) return noMatch();
@@ -7011,7 +7013,7 @@ function cmpLogos(logos) {
 // A service's tile: its logo (one <use> of the page's symbol), or a plain icon.
 function cmpTile(t, s, cls = "") {
   const hex = t?.slug && LOGO_HEX[t.slug];
-  if (!hex) return `<div class="tile ${cls}">${svgOf(s?.build ? "hammer" : "cube")}</div>`;
+  if (!hex) return `<div class="tile ${cls}">${svgOf(s?.build ? "hammer" : "container")}</div>`;
   const n = parseInt(hex, 16), lum = (0.2126 * (n >> 16) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255;
   const fg = lum < 0.22 ? `color-mix(in srgb, #${hex} 45%, var(--text))` : `#${hex}`;
   return `<div class="tile ${cls}" style="background:color-mix(in srgb, #${hex} 14%, var(--raised));box-shadow:none;color:${fg}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lg-${esc(t.slug)}"/></svg></div>`;
@@ -7836,7 +7838,7 @@ function containerRow(c, member = false, o = {}) {
     const starting = !up && ui.starting.has(c.Id), enter = up && ui.starting.delete(c.Id) ? "enter" : "", roll = (a) => (ui.acting.get(c.Id)?.action === a ? " rolling" : "");
     const more = `${o.remove === false ? " data-noremove" : ""}${o.file ? ` data-mfile="${esc(project || "")}" data-svc="${esc(c.Labels?.["com.docker.compose.service"] || "")}"` : ""}`;
     return `<tr class="row${member ? " member" : ""}${chosen(v, c)}" data-rowopen="detail" data-key="${esc(c.Id)}"${pickAt(v, c)}>
-      ${pickCell(v, c)}<td><div class="name" data-detail="${esc(c.Id)}">${member ? `<span class="tree${member === "last" ? " last" : ""}" aria-hidden="true"></span>` : ""}<div class="tile-wrap">${tile(c.icon, "cube")}${reach ? `<span class="kbadge" title="${tr("Reachable at {addr}", { addr: esc(domain) })}">${KDOT}</span>` : ""}</div><div title="${esc(name)}"><div class="name-row"><span class="link">${esc(name)}</span>${isKiriK8s(c) ? `<span class="k8s-mark" title="${tr("Kiri's Kubernetes cluster")}" aria-label="Kubernetes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${K8S_LOGO}"/></svg></span>` : ""}${hasGpu(c) ? ((v === "compose" && cmp.open) ? `<span class="tag gpu${up ? "" : " off"}" title="${esc(tr("GPU: {devices}", { devices: c.KiriGpu.join(", ") }))}">${svgOf("circuitry")}GPU</span>` : `<button type="button" class="tag gpu${up ? "" : " off"}" data-rowgpu aria-pressed="${!!ui.gpuOnly[v]}" aria-label="${esc(tr("Filter GPU containers ({devices})", { devices: c.KiriGpu.join(", ") }))}" title="${esc(tr("GPU: {devices}", { devices: c.KiriGpu.join(", ") }))}">${svgOf("circuitry")}GPU</button>`) : ""}</div>${reach ? `<div class="sub-name"><button class="sub-addr" data-open="${esc(domain)}" title="${tr("Open {addr}", { addr: esc(domain) })}">${esc(domain.replace(/^https?:\/\//, ""))}</button></div>` : `<div class="sub-name" title="${esc(c.Image)}">${esc(refLabel(c.Image))}</div>`}</div></div></td>
+      ${pickCell(v, c)}<td><div class="name" data-detail="${esc(c.Id)}">${member ? `<span class="tree${member === "last" ? " last" : ""}" aria-hidden="true"></span>` : ""}<div class="tile-wrap">${tile(c.icon, "container")}${reach ? `<span class="kbadge" title="${tr("Reachable at {addr}", { addr: esc(domain) })}">${KDOT}</span>` : ""}</div><div title="${esc(name)}"><div class="name-row"><span class="link">${esc(name)}</span>${isKiriK8s(c) ? `<span class="k8s-mark" title="${tr("Kiri's Kubernetes cluster")}" aria-label="Kubernetes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${K8S_LOGO}"/></svg></span>` : ""}${hasGpu(c) ? ((v === "compose" && cmp.open) ? `<span class="tag gpu${up ? "" : " off"}" title="${esc(tr("GPU: {devices}", { devices: c.KiriGpu.join(", ") }))}">${svgOf("circuitry")}GPU</span>` : `<button type="button" class="tag gpu${up ? "" : " off"}" data-rowgpu aria-pressed="${!!ui.gpuOnly[v]}" aria-label="${esc(tr("Filter GPU containers ({devices})", { devices: c.KiriGpu.join(", ") }))}" title="${esc(tr("GPU: {devices}", { devices: c.KiriGpu.join(", ") }))}">${svgOf("circuitry")}GPU</button>`) : ""}</div>${reach ? `<div class="sub-name"><button class="sub-addr" data-open="${esc(domain)}" title="${tr("Open {addr}", { addr: esc(domain) })}">${esc(domain.replace(/^https?:\/\//, ""))}</button></div>` : `<div class="sub-name" title="${esc(c.Image)}">${esc(refLabel(c.Image))}</div>`}</div></div></td>
       <td class="clip col-state">${statusPill(c)}</td>
       <td class="num nowrap">${ports(c, 1) || '<span class="muted">—</span>'}</td>
       ${shareOn() ? `<td class="col-share">${shareCell(c, name)}</td>` : ""}
@@ -12179,7 +12181,7 @@ function k8sOff() {
     : stuck ? settings
     : busy ? `<div class="kstep" id="k8s-step">${esc(k8s.opLine || tr("Waiting for the API server…"))}</div><div class="stripe"></div>`
     : `<button class="btn primary" data-kstart>${tr("Start Kubernetes")}</button>${settings.replace('class="kstep"', 'class="kstep klink"')}`;
-  setHTML($("content"), `${k8sMem()}<div class="empty"><div><svg class="i art" viewBox="0 0 256 256"><path d="${PH.pods}"/></svg>
+  setHTML($("content"), `${k8sMem()}<div class="empty"><div>${k8sLogo("art")}
     <h3>${title}</h3>${body ? `<p>${body}</p>` : ""}${action}</div></div>`);
 }
 
@@ -13679,7 +13681,7 @@ function shRow(it) {
     : tr("Live · waiting for the first visitor");
   const up = st === "live" && it.liveAt ? ` · ${tr("live {time}", { time: shFor2(Date.now() - it.liveAt) })}` : "";
   return `<div class="sh-row ${st}" data-shrow="${it.id}" title="${tr("Show its requests")}">
-    <div class="sh-ic">${kShTile(it) || (c ? tile(c.icon, "cube") : `<div class="tile">${shGlobe}</div>`)}</div>
+    <div class="sh-ic">${kShTile(it) || (c ? tile(c.icon, "container") : `<div class="tile">${shGlobe}</div>`)}</div>
     <div class="sh-main"><div class="sh-title"><b>${esc(kShName(it))}</b>${shLockBadge(it, "row")}</div>
       <div class="sh-sub">${rlm()}${shTarget(it)} · ${line}${up}</div></div>
     <div class="sh-mid">${it.url ? `<span class="sh-urlrow"><button class="sh-url" data-shopen="${it.id}" title="${tr("Open {name}", { name: esc(it.url) })}">${shGlobe}<span>${esc(it.url.replace(/^https:\/\//, ""))}</span></button>${it.gone ? "" : shCopyIc(it.url)}</span>` : ""}</div>
@@ -13917,7 +13919,7 @@ function shTarget(it) {
     : `<button class="sh-target" data-kgoto="${esc(it.source)}" title="${tr("Open {name}", { name: `${k.kind} ${esc(k.name)}` })}">${tile(k8s.icon, "services")}<span>${k.kind} ${esc(`${k.ns}/${k.name}`)}</span><em>:${k.port}</em></button>`;
   const c = ui.containers.find((x) => cname(x) === it.source), port = (it.target || "").match(/:(\d+)\)?$/)?.[1];
   if (!c) return `<span class="muted">${rtl() ? "\u200F←" : "→"} ${esc(it.target || "")}</span>`;
-  return `<button class="sh-target" data-shgoc="${esc(c.Id)}" title="${tr("Open {name}", { name: esc(it.source) })}">${tile(c.icon, "cube")}<span>${esc(it.source)}</span>${port ? `<em>localhost:${port}</em>` : ""}</button>`;
+  return `<button class="sh-target" data-shgoc="${esc(c.Id)}" title="${tr("Open {name}", { name: esc(it.source) })}">${tile(c.icon, "container")}<span>${esc(it.source)}</span>${port ? `<em>localhost:${port}</em>` : ""}</button>`;
 }
 
 /* One connection, in a pane under the Share view: its link, numbers and
@@ -14114,7 +14116,7 @@ function shSignOut() {
   const rows = top.map((it) => {
     const c = ui.containers.find((x) => cname(x) === it.source);
     return `<div class="sh-mrow ${it.state === "live" ? "live" : "wait"}${recent(it) ? " busy" : ""}">
-      <span class="sh-ic">${kShTile(it) || (c ? tile(c.icon, "cube") : `<div class="tile">${shGlobe}</div>`)}</span>
+      <span class="sh-ic">${kShTile(it) || (c ? tile(c.icon, "container") : `<div class="tile">${shGlobe}</div>`)}</span>
       <span class="sh-mmain"><b>${esc(kShName(it))}</b><span>${esc(it.url ? shBare(it.url) : tr("Getting a link…"))}</span></span>
       <span class="sh-mnum"><b>${shReqs(it.requests || 0)}</b>${it.state === "live" && it.liveAt ? `<span>${tr("live {time}", { time: shFor2(Date.now() - it.liveAt) })}</span>` : ""}</span></div>`;
   }).join("");
@@ -14151,7 +14153,7 @@ function shCardList() {
     const c = ui.containers.find((x) => cname(x) === it.source);
     const st = it.state === "live" ? "live" : it.state === "ended" ? "bad" : "wait";
     return `<button class="sh-mrow ${st}" data-mrow="${it.id}">
-      <span class="sh-ic">${kShTile(it) || (c ? tile(c.icon, "cube") : `<div class="tile">${shGlobe}</div>`)}</span>
+      <span class="sh-ic">${kShTile(it) || (c ? tile(c.icon, "container") : `<div class="tile">${shGlobe}</div>`)}</span>
       <span class="sh-mmain"><span class="sh-mtitle"><b>${esc(kShName(it))}</b>${shLockBadge(it)}</span><span>${esc((it.url || (st === "bad" ? it.reason || tr("Couldn't share") : tr("Getting a link…"))).replace(/^https:\/\//, ""))}</span></span>
       <span class="sh-mnum"><b>${it.requests || 0}</b><span>${size(it.out || 0)}</span></span><span class="sh-chev">›</span></button>`;
   }).join("");
@@ -14183,7 +14185,7 @@ function shCardOne(it) {
   const flow = `<div class="sh-flow" aria-hidden="true">
       ${node(shSvg("globe"), tr("Visitors"))}
       <div class="sh-lane"></div>${node(KIRI_MARK, "Kiri Cloud", "kiri")}<div class="sh-lane"></div>
-      ${node(kShTile(it) || (c ? tile(c.icon, "cube") : `<div class="tile">${shGlobe}</div>`), `${esc(kShName(it))}${port ? `<em>:${port}</em>` : ""}`)}</div>`;
+      ${node(kShTile(it) || (c ? tile(c.icon, "container") : `<div class="tile">${shGlobe}</div>`), `${esc(kShName(it))}${port ? `<em>:${port}</em>` : ""}`)}</div>`;
   return `<div class="dialog sh-dlg" role="dialog" aria-modal="false" aria-labelledby="sh-dlg-t">
     <button class="sh-x" data-close aria-label="${tr("Hide")}">×</button>
     ${live ? flow : `<div class="sh-hero wait">${shSvg("globe")}</div>`}
@@ -14615,7 +14617,7 @@ function renderSplitList(v) {
   if (v === "containers" && !kept("containers").length && kept("compose").length) {
     const inCmp = kept("compose").length;
     const link = (s) => s.replace("<a>", '<button type="button" class="lnk" data-ctrcompose>').replace("</a>", "</button>");
-    return setHTML(c, html`<div class="empty ctr-allcmp"><div><svg class="i art" viewBox="0 0 256 256"><path d="${raw(PH.cube)}"/></svg>
+    return setHTML(c, html`<div class="empty ctr-allcmp"><div><svg class="i art" viewBox="0 0 256 256"><path d="${raw(PH.container)}"/></svg>
       <h3>${raw(link(trn(inCmp, "Your only container is in a <a>Compose project</a>", "All {n} containers are in <a>Compose projects</a>")))}</h3></div></div>`);
   }
   if (!kept(v).length && !pulls.length) return renderEmpty(v, mem);
@@ -14654,7 +14656,7 @@ function renderSplitList(v) {
       const dot = x.State === "running" ? "running" : x.State === "paused" ? "paused" : failed ? "failed" : "";
       const acts = (run ? actBtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(x.Id)}"`, "halt") : actBtn("play", tr("Start"), `data-c="start" data-id="${esc(x.Id)}"`, "go"))
         + (isKiriK8s(x) ? "" : actBtn("trash", tr("Remove"), `data-c="remove" data-id="${esc(x.Id)}"`, "danger"));
-      return row(x.Id, tile(x.icon, "cube"), esc(nm), sub, dot, acts);
+      return row(x.Id, tile(x.icon, "container"), esc(nm), sub, dot, acts);
     }).join("");
     out += grp("up", tr("Running"), up) + grp("off", tr("Stopped"), off);
   } else if (v === "images") {
@@ -14847,7 +14849,7 @@ function syncDrawerShell(supported) {
     return;
   }
   if (!active) {
-    const ico = { containers: "cube", images: "stack", volumes: "database", networks: "network", pods: "pods", services: "services" }[v] || "cube";
+    const ico = { containers: "container", images: "stack", volumes: "database", networks: "network", pods: "pods", services: "services" }[v] || "cube";
     const emptyHtml = `<div class="dr-empty"><div class="dr-empty-in"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="${PH[ico]}"/></svg><h3>${tr("No selection")}</h3><p>${tr("Select an item to inspect its details.")}</p></div></div>`;
     if (pane._emptyHtml !== emptyHtml || !pane.firstElementChild?.classList.contains("dr-empty")) {
       pane.innerHTML = emptyHtml; pane._emptyHtml = emptyHtml; pane._vnHtml = ""; delete pane.dataset.imgd;

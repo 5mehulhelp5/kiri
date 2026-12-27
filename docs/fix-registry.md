@@ -13,6 +13,12 @@ A log of every merged bug fix in Kiri, newest first, together with any later bug
 
 ## Fixes
 
+### #1684 UI: containers, pods and Kubernetes each have an icon of their own (unreleased)
+- Fixes: no issue (Settings > Kubernetes and the page that starts Kubernetes borrowed the pods' plain hexagon, so one icon stood for both; Kubernetes now has its logo, a pod is a box in Kubernetes' shape, and a container is a shipping container)
+- Caused: none known
+- Caused by: -
+- Check: `tests/ui/container-pod-icons.js`
+
 ### #1561 Builder: fetch base images through the proxy `docker pull` uses (unreleased)
 - Fixes: #1531 (Kiri's BuildKit builder got the proxy only with "Pass to containers" on, so behind a proxy `docker pull` worked and `docker build` timed out on the base image; the builder now gets it at each start, with Kiri's mirror in `NO_PROXY`, and an idle one restarts at the next build when the proxy has changed)
 - Caused: none known

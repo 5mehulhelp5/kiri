@@ -42,6 +42,7 @@ tests/ui/confirm-long-name.js	#1321	the remove dialog's question ran past the di
 tests/ui/container-health.js	#1312	a running container's health check was dropped from its state, so a database still starting looked ready
 tests/ui/container-menu-open.js	#1111	the container's More menu closed without sending the selected local address to the browser
 tests/ui/container-menu-terminal.js	#1076	running containers overflow menu shows grouped Open in Terminal with tm-sep dividers across rows and detail header
+tests/ui/container-pod-icons.js	#1684	Settings > Kubernetes and the page that starts Kubernetes wore the pods' icon
 tests/ui/csp.js	#1013	assembled UI HTML lacked a SHA-256 script Content-Security-Policy blocking injected scripts
 tests/ui/detail-terminal-complete.js	#1463	Tab in a container's Terminal prompt did nothing, so file and command names had to be typed whole
 tests/ui/detail-terminal-focus.js	#1344	pressing Tab or Shift+Tab in a container's Terminal prompt moved focus out of #term-in to the search box and other controls

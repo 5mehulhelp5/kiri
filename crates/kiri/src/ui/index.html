@@ -7585,7 +7585,7 @@ function groupActed(project) {
 // What each service is made of (its logo, language and role) is the engine's work
 // (ui/composetech.rs); the page only draws it. Each logo goes into the page once,
 // as a <symbol>, and every tile points at it.
-const cmp = { list: null, asked: 0, opening: null, failed: null, open: null, tab: "structure", file: null, draft: null, plan: null, seq: 0, applying: null, logs: null, logNewest: false, map: { z: null, focus: null, q: "" }, key: "", conflict: null, kept: null, unapplied: null, sig: "", vars: null, varErr: "", varAsked: "", varSaving: false };
+const cmp = { list: null, asked: 0, opening: null, failed: null, open: null, tab: "structure", file: null, draft: null, plan: null, seq: 0, applying: null, logs: null, logNewest: false, map: { z: null, focus: null, q: "" }, key: "", conflict: null, kept: null, unapplied: null, sig: "", vars: null, varDrafts: new Map(), varErr: "", varAsked: "", varSeq: 0, varAsk: 0, varCleared: new Map(), varSaving: null };
 const LOGO_HEX = {};
 function cmpLogos(logos) {
   let host = document.getElementById("cmp-logos");
@@ -7690,6 +7690,7 @@ function cmpOpen(name, focus = null, opts = {}) {
   if (ui.view !== "compose") show("compose");
   ui.drawer.full = wantFull;
   cmp.open = name; cmp.tab = "structure"; cmp.sfilter = "all"; cmp.file = null; cmp.draft = null; cmp.plan = null; cmp.logs = null; cmp.key = ""; cmp.conflict = null; cmp.kept = null; cmp.gone = false; cmp.sig = "";
+  if (cmp.vars?.name !== name) { cmp.vars = null; cmp.varAsked = ""; cmp.varAsk = 0; cmp.varErr = ""; }
   if (cmp.unapplied?.name !== name) cmp.unapplied = null;
   cmp.map = { z: null, focus, q: "" };
   send("composefile", { name });
@@ -7808,7 +7809,7 @@ function renderComposePage(root = $("content"), inDrawer = false) {
   const sf = (k, label, dot, n, bad) => n || cmp.sfilter === k ? `<button class="ltab${bad && n ? " bad" : ""}" data-cmpsf="${k}" aria-pressed="${cmp.sfilter === k}">${dot ? `<i class="${dot}"></i>` : ""}${tr(label)}<span class="n">${n}</span></button>` : "";
   // The Services tab's pills, as Containers' tabs: its containers by state; a service with no container under All only.
   const cs = ui.containers.filter((c) => cmpOf(c) === p.name), nst = (k) => cs.filter((c) => ctrState(c) === k).length;
-  const tabs = CMP_TABS.map(([k, l]) => html`<button data-cmptab="${k}" aria-current="${cmp.tab === k}">${tr(l)}${k === "file" && cmpDirty() ? raw(`<span class="edot" title="${tr("Not applied")}"></span>`) : ""}</button>`).join("")
+  const tabs = CMP_TABS.map(([k, l]) => html`<button data-cmptab="${k}" aria-current="${cmp.tab === k}">${tr(l)}${(k === "file" && cmpDirty()) || (k === "vars" && cmpVarDirty(p.name)) ? raw(`<span class="edot" title="${tr("Not applied")}"></span>`) : ""}</button>`).join("")
     + (cmp.tab === "services" ? html`<span class="ltabs cmp-sf">${raw(sf("all", "All", "", cs.length + cmpUnmade(p).length))}${raw(sf("running", "Running", "moss", nst("running")))}${raw(sf("stopped", "Stopped", "", nst("stopped")))}${raw(sf("failed", "Failed", "red", nst("failed"), true))}</span>` : "");
   // The file's own tab says when its file can't be found: said there once, not here too.
   // A file read since that found it: the list's "can't find" is stale.
@@ -8063,6 +8064,25 @@ function cmpVarParse(text) {
 }
 const cmpVarText = (vars) => Object.entries(vars || {}).map(([k, v]) => `${k}=${v}`).join("\n") + "\n";
 const cmpVarValues = () => cmpVarParse($("cmp-vars-ta")?.value || "");
+// What is saved for the open project; an older compose.json has values only.
+const cmpVarSavedText = () => typeof cmp.vars?.text === "string" ? cmp.vars.text : cmpVarText(cmp.vars?.vars || {});
+// Key each project's unsaved .env draft by name and folder so two directories
+// sharing a project name never see each other's unsaved variables.
+const cmpVarKey = (name, dir = cmpProject(name)?.dir || "") => `${name}\0${dir}`;
+const cmpVarClear = (name) => {
+  for (const k of [...cmp.varDrafts.keys()]) if (k.startsWith(`${name}\0`)) cmp.varDrafts.delete(k);
+  if (cmp.varSaving?.name === name) cmp.varSaving = null;
+  if (cmp.varAsked.startsWith(`${name}\0`)) { cmp.varAsked = ""; cmp.varAsk = 0; }
+  if (cmp.vars?.name === name) { cmp.vars = null; cmp.varErr = ""; }
+  cmp.varCleared.set(name, cmp.varSeq);
+  cmp.varSeq++;
+};
+// The .env editor's own draft, as the Compose file tab has `cmp.draft`: it
+// survives the list refreshes that redraw the page behind it.
+const cmpVarDirty = (name) => {
+  const k = cmpVarKey(name);
+  return !!cmp.vars && cmp.vars.name === name && cmp.varDrafts.has(k) && cmp.varDrafts.get(k) !== cmpVarSavedText();
+};
 
 // Names blue, comments faint: the compose file editor's own colours.
 function cmpVarHl(text) {
@@ -8073,11 +8093,23 @@ function cmpVarHl(text) {
     return at > 0 ? `<span class="k">${esc(l.slice(0, at))}</span>${esc(l.slice(at))}` : h;
   }).join("\n") + "\n";
 }
+// One dot on either editor's tab; both use the same `Not applied` wording.
+function cmpTabDot(kind, on) {
+  const b = $("cmp-tabs")?.querySelector(`[data-cmptab="${kind}"]`); if (!b) return;
+  b.querySelector(".edot")?.remove();
+  if (on) b.insertAdjacentHTML("beforeend", html`<span class="edot" title="${tr("Not applied")}"></span>`);
+}
 function cmpVarsDraw() {
   const ta = $("cmp-vars-ta"); if (!ta) return;
   $("cmp-vars-pre").innerHTML = cmpVarHl(ta.value);
   $("cmp-vars-gut").innerHTML = ta.value.split("\n").map((_, i) => `<div>${i + 1}</div>`).join("");
   cmpVarsScroll();
+  const dirty = cmpVarDirty(cmp.open);
+  cmpTabDot("vars", dirty);
+  const disc = $("cmp-vars-discard");
+  if (disc) disc.hidden = !dirty;
+  const save = $("cmp-vars-save");
+  if (save) save.disabled = !!(cmp.varSaving && cmp.varSaving.key === cmpVarKey(cmp.open));
 }
 function cmpVarsScroll() {
   const ta = $("cmp-vars-ta"); if (!ta) return;
@@ -8086,25 +8118,53 @@ function cmpVarsScroll() {
 }
 function cmpVarsTab(p, el) {
   if (!cmpVarsOn()) return setHTML(el, `<div class="empty"><p>${tr("Project variables are off.")}</p><p class="muted">${tr("Turn them on to give the variables in this project's compose file a value.")}</p>${btn(tr("Turn on project variables"), "data-cmpvarenable")}</div>`);
-  if (!cmp.vars || cmp.vars.name !== p.name) {
-    if (cmp.varAsked !== p.name) { cmp.varAsked = p.name; send("composevars", { name: p.name }); }
+  const key = cmpVarKey(p.name, p.dir || "");
+  if (!cmp.vars || cmp.vars.name !== p.name || (cmp.vars._dir || "") !== (p.dir || "")) {
+    if (cmp.varAsked !== key) {
+      const ask = ++cmp.varSeq;
+      cmp.varAsked = key; cmp.varAsk = ask;
+      send("composevars", { name: p.name, value: { ask } });
+    }
     return setHTML(el, `<p>${cmpSpin()}</p>`);
   }
   const vars = cmp.vars.vars || {}, names = cmp.vars.names || [];
   const state = (n) => Object.prototype.hasOwnProperty.call(vars, n.name) ? tr("Set") : n.required ? tr("Not set") : n.default ? tr("Has a default") : tr("Not set");
   // Long lists stay folded: the editor is what the person came here to use.
   const used = names.length ? `<details class="vars-used"><summary>${tr("Variables the compose file uses")} (${names.length})</summary><ul>${names.map((n) => `<li><span class="mono" title="${esc(n.name)}">${esc(n.name)}</span><span class="state">${esc(state(n))}</span></li>`).join("")}</ul></details>` : "";
+  const hadHtml = el._html, hadFirst = el._first;
+  // Keep the editor shell static so variable-count, error, or used-list updates
+  // never rebuild the textarea or disrupt focus and text selection.
   setHTML(el, `<div class="cmp-vars">
-    <div class="edhead">${svgOf("logs")}<span class="path">${tr("Environment variables")}</span><span class="state">${trn(Object.keys(vars).length, "{n} variable", "{n} variables")}</span></div>
+    <div class="edhead">${svgOf("logs")}<span class="path">${tr("Environment variables")}</span><span class="state" id="cmp-vars-count"></span></div>
     <div class="ed"><div class="gut" id="cmp-vars-gut"></div><div class="body"><pre id="cmp-vars-pre"></pre><textarea id="cmp-vars-ta" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${tr("Environment variables")}"></textarea></div></div>
-    ${cmp.varErr ? `<p class="warn">${esc(cmp.varErr)}</p>` : ""}
-    <div class="env-foot"><span class="hint">${tr("One NAME=value per line. Lines starting with # are comments.")} ${tr("Values are kept in Kiri's state folder in plain text.")}</span><span class="spacer"></span>${btn(tr("Save"), "data-cmpvarsave")}</div>
-    ${used}</div>`);
+    <div id="cmp-vars-err"></div>
+    <div class="env-foot"><span class="hint">${tr("One NAME=value per line. Lines starting with # are comments.")} ${tr("Values are kept in Kiri's state folder in plain text.")}</span><span class="spacer"></span>${btn(tr("Discard"), 'id="cmp-vars-discard" data-cmpvardiscard hidden')}${btn(tr("Save"), 'id="cmp-vars-save" data-cmpvarsave')}</div>
+    <div id="cmp-vars-used"></div></div>`);
+  $("cmp-vars-count").textContent = trn(Object.keys(vars).length, "{n} variable", "{n} variables");
+  setHTML($("cmp-vars-err"), cmp.varErr ? `<p class="warn">${esc(cmp.varErr)}</p>` : "");
+  setHTML($("cmp-vars-used"), used);
+  const fresh = el._html !== hadHtml || el._first !== hadFirst;
   const ta = $("cmp-vars-ta");
-  // An older compose.json has only values: build the text from them once.
-  ta.value = typeof cmp.vars.text === "string" ? cmp.vars.text : cmpVarText(vars);
-  ta.addEventListener("input", cmpVarsDraw);
-  ta.addEventListener("scroll", cmpVarsScroll);
+  // Only a newly built or project-switched editor takes the saved text: an
+  // ordinary redraw leaves unsaved .env lines and caret position untouched.
+  const switched = fresh || ta.dataset.key !== key;
+  ta.dataset.key = key;
+  const draft = cmp.varDrafts.has(key) ? cmp.varDrafts.get(key) : null;
+  if (draft != null) { if (ta.value !== draft) ta.value = draft; }
+  else if (switched) ta.value = cmpVarSavedText();
+  if (fresh) {
+    ta.addEventListener("input", () => {
+      const cur = cmpProject(cmp.open);
+      const k = cmpVarKey(cmp.open, cur?.dir || "");
+      // Keep the draft while a Save is in flight even if the person reverted to
+      // the pre-save text, so the pending ack does not overwrite the revert.
+      const savingThis = !!cmp.varSaving && cmp.varSaving.key === k;
+      if (!savingThis && ta.value === cmpVarSavedText()) cmp.varDrafts.delete(k);
+      else cmp.varDrafts.set(k, ta.value);
+      cmpVarsDraw();
+    });
+    ta.addEventListener("scroll", cmpVarsScroll);
+  }
   cmpVarsDraw();
 }
 function cmpScroll() {
@@ -8132,7 +8192,7 @@ function cmpDraw() {
   const tech = (n) => cmpProject(cmp.open)?.services.find((s) => s.name === n);
   $("cmp-outline").innerHTML = html`<div class="oh">${trn(lines.size, "{n} service", "{n} services")}</div>` + [...lines].map(([n, l]) => html`<button data-cmpgo="${l}" title="${tr("Starts on line {n} · click to jump there", { n: l })}"><i class="${n === badSvc ? "bad" : acts.get(n) && acts.get(n) !== "same" ? acts.get(n) : ""}"></i>${raw(cmpTile(tech(n)?.tech, tech(n), "xs"))}<span class="on" title="${n}">${n}</span><span class="ln">${tr("line {n}", { n: l })}</span></button>`).join("");
   cmpPlanDraw();
-  const tabs = $("cmp-tabs"); if (tabs) { $("cmp-acts").innerHTML = cmpActs(); const ft = tabs.querySelector('[data-cmptab="file"]'); ft.querySelector(".edot")?.remove(); if (d) ft.insertAdjacentHTML("beforeend", html`<span class="edot" title="${tr("Not applied")}"></span>`); }
+  const tabs = $("cmp-tabs"); if (tabs) { $("cmp-acts").innerHTML = cmpActs(); cmpTabDot("file", !!d); }
   // A note above it (the file gone, changed outside) moves it down: it still ends at the window's bottom.
   cmpFileSize();
 }
@@ -8273,11 +8333,31 @@ function cmpEvent(e) {
     const sig = JSON.stringify([e.projects, e.logos, e.error]);
     same = sig === cmp.listSig && !!cmp.list && !cmp.opening; cmp.listSig = sig;
     cmpHWait(false); cmpLogos(e.logos); cmp.list = e; $("n-compose").textContent = cmpCount() || ""; navTags();
+    // Prune unsaved variable drafts only on a real project list (not when a
+    // transient engine error sends projects: []). Also invalidate any in-flight
+    // Save or Read whose project was removed or moved to another directory.
+    if (!e.error) {
+      const liveKeys = new Set((e.projects || []).map((x) => cmpVarKey(x.name, x.dir || "")));
+      for (const k of [...cmp.varDrafts.keys()]) if (!liveKeys.has(k)) cmp.varDrafts.delete(k);
+      const moved = new Set();
+      if (cmp.varSaving && !liveKeys.has(cmp.varSaving.key)) { moved.add(cmp.varSaving.name); cmp.varSaving = null; }
+      if (cmp.varAsked && !liveKeys.has(cmp.varAsked)) { moved.add(cmp.varAsked.split("\0")[0]); cmp.varAsked = ""; cmp.varAsk = 0; }
+      if (moved.size) {
+        for (const name of moved) cmp.varCleared.set(name, cmp.varSeq);
+        cmp.varSeq++;
+      }
+    }
     // Asked for by name (a stale link, a file just opened) and not in the new list: it's gone.
     if (cmp.opening && !cmpProject(cmp.opening) && e.ask >= cmp.openFrom) { cmp.opening = null; toast("error", tr("That project is gone")); }
     // An open project notices outside changes: its file again, and (unedited) the plan again
     // when what runs changed.
     const p = cmp.open && cmpProject(cmp.open);
+    if (p && cmp.vars?.name === p.name && (cmp.vars._dir || "") !== (p.dir || "")) {
+      cmp.vars = null; cmp.varAsked = ""; cmp.varAsk = 0; cmp.varErr = "";
+      if (cmp.varSaving?.name === p.name) cmp.varSaving = null;
+      cmp.varCleared.set(p.name, cmp.varSeq);
+      cmp.varSeq++;
+    }
     if (p && cmp.file && !cmp.applying) {
       send("composefile", { name: cmp.open });
       const sig = JSON.stringify(p.containers.map((c) => [c.id, c.state]));
@@ -8310,7 +8390,7 @@ function cmpEvent(e) {
   }
   if (e.type === "composeaction" && ui.gacting.has(e.name)) { groupActed(e.name); render(); }
   if (e.type === "composeaction" && e.error) toast("error", tr("Couldn't change {name}: {error}", { name: e.name, error: e.error }));
-  else if (e.type === "composeaction" && e.removed) toast("ok", tr("Removed {name}", { name: e.name }));
+  else if (e.type === "composeaction" && e.removed) { cmpVarClear(e.name); toast("ok", tr("Removed {name}", { name: e.name })); }
   else if (e.type === "composerestored" && e.name === cmp.open) { if (e.error) toast("error", e.error === CMP_NO_FILE ? CMP_ERR.noFile() : e.error === CMP_NO_COMPOSE_FILE ? CMP_ERR.noComposeFile() : e.error); else { cmp.unapplied = null; cmp.file = null; cmp.key = ""; cmp.plan = null; } }
   else if (e.type === "composeplan" && e.name === cmp.open && e.seq === cmp.seq) {
     // The saved file runs as it says (put right by hand): no failed Apply is left to tell.
@@ -8319,18 +8399,63 @@ function cmpEvent(e) {
   }
   else if (e.type === "composelogs" && e.name === cmp.open) cmp.logs = e;
   else if (e.type === "composevars") {
-    cmp.varErr = e.error || "";
-    if (!e.error) {
-      cmp.vars = e;
-      if (cmp.varSaving) {
-        cmp.varSaving = false;
-        toast("ok", tr("Variables saved"));
-        // Saved values change what `up -d` would do: ask for the plan again,
-        // so its steps say what would be recreated and Apply can be pressed.
-        cmpPlanSoon();
+    const proj = cmpProject(e.name);
+    const hasAsk = e.ask != null;
+    // Reject any reply whose request was issued before the project was forgotten
+    // or moved, even if the reopened project has not read variables yet.
+    if (hasAsk && e.ask <= (cmp.varCleared.get(e.name) || 0)) return;
+    // Match pending Save independently of `cmpProject(e.name)` when `ask` is
+    // present (so a Save ack landing during a failed `composeprojects` refresh
+    // still completes), while refusing any Save whose project moved to another dir.
+    const projMatchesSave = !proj || cmpVarKey(e.name, proj.dir || "") === cmp.varSaving?.key;
+    const savedMine = !!cmp.varSaving && cmp.varSaving.name === e.name && projMatchesSave && (hasAsk ? cmp.varSaving.ask === e.ask : true);
+    const readMine = e.name === cmp.open && (!hasAsk || (!!cmp.varAsk && e.ask === cmp.varAsk && (!proj || cmp.varAsked === cmpVarKey(e.name, proj.dir || ""))));
+    // Every tagged reply must match either our outstanding Save or our active read.
+    if (hasAsk && !savedMine && !readMine) return;
+    const key = savedMine ? cmp.varSaving.key : cmpVarKey(e.name, proj?.dir || "");
+    const dir = proj?.dir ?? (savedMine ? cmp.varSaving.key.slice(e.name.length + 1) : "");
+    if (e.error) {
+      if (e.name === cmp.open) cmp.varErr = e.error;
+      if (savedMine) {
+        const saving = cmp.varSaving;
+        cmp.varSaving = null;
+        if (e.name === cmp.open && cmp.varDrafts.has(saving.key) && cmp.varDrafts.get(saving.key) === cmpVarSavedText()) {
+          cmp.varDrafts.delete(saving.key);
+        }
+        if (e.name === cmp.open && $("cmp-vars-ta")) cmpVarsDraw();
       }
     } else {
-      cmp.varSaving = false;
+      if (savedMine) {
+        const saving = cmp.varSaving;
+        cmp.varSaving = null;
+        if (e.name === cmp.open) {
+          cmp.varErr = "";
+          // A successful Save already carries the authoritative post-save state;
+          // drop any concurrent Read that raced with it so pre-save values can't
+          // overwrite what was just saved.
+          cmp.varAsk = 0;
+        }
+        if (cmp.vars?.name === e.name) cmp.vars = { ...e, _dir: dir };
+        if (!cmp.varDrafts.has(saving.key) || cmp.varDrafts.get(saving.key) === saving.text) {
+          cmp.varDrafts.delete(saving.key);
+        }
+        toast("ok", tr("Variables saved"));
+        // Saved values change what `up -d` would do: ask for the plan again
+        // when this project is open, so Apply reflects the saved values.
+        if (e.name === cmp.open) cmpPlanSoon();
+      }
+      if (e.name === cmp.open) {
+        cmp.vars = { ...e, _dir: dir };
+        if (!cmp.varSaving && cmp.varDrafts.has(key) && cmp.varDrafts.get(key) === cmpVarSavedText()) {
+          cmp.varDrafts.delete(key);
+        }
+        const ta = $("cmp-vars-ta");
+        if (ta && !cmp.varDrafts.has(key)) {
+          const want = cmpVarSavedText();
+          if (ta.value !== want) ta.value = want;
+        }
+        if (ta) cmpVarsDraw();
+      }
     }
   }
   else if (e.type === "composeapply" && cmp.applying?.name === e.name) {
@@ -8368,7 +8493,13 @@ function composeClick(t) {
   if (t("[data-cmpopenfile]")) send("composeopen");
   else if ((el = t("[data-gopen]"))) cmpOpen(el.dataset.gopen);
   else if ((el = t("[data-mfile]"))) cmpShowInFile(el.dataset.mfile, el.dataset.svc, +el.dataset.line || 0, el.dataset.vars);
-  else if ((el = t("[data-cmpforget]"))) { send("composeforget", { name: el.dataset.cmpforget }); if (cmp.open === el.dataset.cmpforget) { cmp.open = null; render(); } }
+  else if ((el = t("[data-cmpforget]"))) {
+    const name = el.dataset.cmpforget;
+    cmpVarClear(name);
+    cmp.drafts?.delete(name);
+    send("composeforget", { name });
+    if (cmp.open === name) { cmp.open = null; render(); }
+  }
   else if ((el = t("[data-cmpsf]"))) { cmp.sfilter = el.dataset.cmpsf; render(); }
   // A service with no container: its project's Services tab (its buttons and Share's cell are their own).
   else if ((el = t("tr[data-cmpsvc]")) && !t(".acts-row, .col-share")) { cmpOpen(el.dataset.cmpsvc); cmp.tab = "services"; render(); }
@@ -8388,7 +8519,27 @@ function composeClick(t) {
   else if ((el = t("[data-cmpgoto]"))) { const l = cmpLines($("cmp-ta")?.value || "").get(el.dataset.cmpgoto); if (l) cmpGoto(l); }
   else if (t("[data-cmpapply]")) cmpApply();
   else if (t("[data-cmpvarenable]")) setPref("composeVars", true);
-  else if (t("[data-cmpvarsave]")) { cmp.varSaving = true; cmp.varErr = ""; send("composevars", { name: cmp.open, value: { vars: cmpVarValues(), text: $("cmp-vars-ta")?.value || "" } }); }
+  else if (t("[data-cmpvarsave]")) {
+    const cur = cmpProject(cmp.open);
+    const key = cmpVarKey(cmp.open, cur?.dir || "");
+    if (cmp.varSaving && cmp.varSaving.key === key) return;
+    const text = $("cmp-vars-ta")?.value || "";
+    const ask = ++cmp.varSeq;
+    cmp.varSaving = { name: cmp.open, key, text, ask };
+    cmp.varAsk = ask;
+    cmp.varDrafts.set(key, text);
+    cmp.varErr = "";
+    send("composevars", { name: cmp.open, value: { vars: cmpVarValues(), text, ask } });
+    cmpVarsDraw();
+  }
+  else if (t("[data-cmpvardiscard]")) {
+    const cur = cmpProject(cmp.open);
+    cmp.varDrafts.delete(cmpVarKey(cmp.open, cur?.dir || ""));
+    cmp.varErr = "";
+    const ta = $("cmp-vars-ta");
+    if (ta) { ta.value = cmpVarSavedText(); cmpVarsDraw(); }
+    render();
+  }
   else if (t("[data-cmpdiscard]")) {
     cmp.drafts?.delete(cmp.open);
     cmp.draft = cmp.file?.text ?? null; cmp.plan = null; cmp.conflict = null; cmp.kept = null; cmp.key = "";

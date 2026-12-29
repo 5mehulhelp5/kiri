@@ -1421,8 +1421,18 @@ impl Client {
         crate::oci::Manifest::parse(&bytes).map_err(|e| Error::Manifest(e.to_string()))?;
 
         // An index lists one manifest per platform; pick ours and fetch it.
-        let index_digest = manifest.manifests.is_some().then(|| sha256_digest(&bytes));
-        let (index_bytes, manifest, manifest_bytes, digest) = if let Some(entries) = manifest.manifests {
+        // That may be an index again, as when buildx merged images that carry
+        // attestations. The image keeps the outer one, which the tag names.
+        let mut digest = sha256_digest(&bytes);
+        let mut index: Option<(String, Vec<u8>)> = None;
+        let mut extra_indexes: Vec<(String, Vec<u8>)> = Vec::new();
+        let (mut manifest, mut manifest_bytes) = (manifest, bytes);
+        let mut depth = 0;
+        while let Some(entries) = manifest.manifests.take() {
+            depth += 1;
+            if depth > crate::oci::MAX_INDEX_DEPTH {
+                return Err(Error::Manifest("the image's index is nested too deeply".into()));
+            }
             let wanted = entries.iter().find(|m| {
                 m.platform.as_ref().is_some_and(|p| p.os == platform.os && p.architecture == platform.architecture)
             });
@@ -1441,17 +1451,17 @@ impl Client {
             if sha256_digest(&entry_bytes) != entry.digest {
                 return Err(Error::Manifest(format!("manifest {} failed digest check", entry.digest)));
             }
-            let m: Manifest = serde_json::from_slice(&entry_bytes).map_err(|e| Error::Manifest(e.to_string()))?;
+            manifest = serde_json::from_slice(&entry_bytes).map_err(|e| Error::Manifest(e.to_string()))?;
             crate::oci::Manifest::parse(&entry_bytes).map_err(|e| Error::Manifest(e.to_string()))?;
-            (Some(bytes), m, entry_bytes, entry.digest.clone())
-        } else {
-            if r.is_digest() && sha256_digest(&bytes) != r.reference {
-                return Err(Error::Manifest("manifest failed digest check".into()));
+            let parent = (std::mem::replace(&mut digest, entry.digest.clone()), std::mem::replace(&mut manifest_bytes, entry_bytes));
+            if index.is_none() {
+                index = Some(parent);
+            } else {
+                extra_indexes.push(parent);
             }
-            let d = sha256_digest(&bytes);
-            (None, manifest, bytes, d)
-        };
-        Ok(Resolved { target: r.clone(), index_digest, index_bytes, digest, manifest, manifest_bytes, media_type })
+        }
+        let (index_digest, index_bytes) = index.unzip();
+        Ok(Resolved { target: r.clone(), index_digest, index_bytes, extra_indexes, digest, manifest, manifest_bytes, media_type })
     }
 
     /// The second half of a pull: the config and layers of `resolved`,
@@ -1470,7 +1480,7 @@ impl Client {
         tee: Option<&dyn LayerTee>,
         record: bool,
     ) -> Result<Image, Error> {
-        let Resolved { target, index_digest, index_bytes, digest, manifest, manifest_bytes, media_type } = resolved;
+        let Resolved { target, index_digest, index_bytes, extra_indexes, digest, manifest, manifest_bytes, media_type } = resolved;
         let (Some(config), Some(layers)) = (manifest.config.as_ref(), manifest.layers.as_ref()) else {
             return Err(Error::Manifest(format!("{media_type} has no config or layers")));
         };
@@ -1702,6 +1712,9 @@ impl Client {
             };
             save_raw(digest, manifest_bytes)?;
             if let (Some(idx_digest), Some(idx_bytes)) = (index_digest.as_deref(), index_bytes.as_deref()) {
+                save_raw(idx_digest, idx_bytes)?;
+            }
+            for (idx_digest, idx_bytes) in extra_indexes {
                 save_raw(idx_digest, idx_bytes)?;
             }
             if cancel.is_cancelled() {
@@ -2627,6 +2640,7 @@ struct Resolved {
     target: Reference,
     index_digest: Option<String>,
     index_bytes: Option<Vec<u8>>,
+    extra_indexes: Vec<(String, Vec<u8>)>,
     digest: String,
     manifest: Manifest,
     manifest_bytes: Vec<u8>,
@@ -4911,6 +4925,77 @@ mod tests {
             }
         });
         host
+    }
+
+    /// A registry may list a platform as an index of its own, as buildx does
+    /// when it merges images that carry attestations. The pull follows it to
+    /// the image and keeps the digest of the index the tag names; one nested
+    /// without end is refused.
+    #[test]
+    fn a_pull_follows_an_index_nested_in_an_index() {
+        const INDEX: &str = "application/vnd.oci.image.index.v1+json";
+        let root = std::env::temp_dir().join(format!("kiri-nested-index-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let platform = Platform { os: "linux".into(), architecture: "arm64".into() };
+        let config = serde_json::to_vec(&serde_json::json!({"architecture": "arm64", "os": "linux", "rootfs": {"type": "layers", "diff_ids": []}})).unwrap();
+        let manifest = serde_json::to_vec(&serde_json::json!({"schemaVersion": 2, "mediaType": OCI_MANIFEST,
+            "config": {"mediaType": "application/vnd.oci.image.config.v1+json", "digest": sha256_digest(&config), "size": config.len()},
+            "layers": []})).unwrap();
+        let pull = |indexes: usize| {
+            let mut docs = vec![(OCI_MANIFEST, manifest.clone())];
+            for _ in 0..indexes {
+                let (kind, child) = docs.last().unwrap();
+                let index = serde_json::json!({"schemaVersion": 2, "mediaType": INDEX, "manifests": [
+                    {"mediaType": INDEX, "digest": sha256_digest(b"amd64"), "size": 5, "platform": {"architecture": "amd64", "os": "linux"}},
+                    {"mediaType": kind, "digest": sha256_digest(child), "size": child.len(), "platform": {"architecture": "arm64", "os": "linux"}}]});
+                docs.push((INDEX, serde_json::to_vec(&index).unwrap()));
+            }
+            let top = docs.last().unwrap().clone();
+            let top_digest = sha256_digest(&top.1);
+            let all_index_digests: Vec<String> = docs[1..].iter().map(|(_, b)| sha256_digest(b)).collect();
+            let config = config.clone();
+            let (host, _) = path_server(move |path| {
+                if path.ends_with("/manifests/1") {
+                    return (200, top.0, top.1.clone());
+                }
+                if path.ends_with(&sha256_digest(&config)) {
+                    return (200, "application/octet-stream", config.clone());
+                }
+                match docs.iter().find(|(_, b)| path.ends_with(&sha256_digest(b))) {
+                    Some((kind, b)) => (200, *kind, b.clone()),
+                    None => (404, "application/json", b"{}".to_vec()),
+                }
+            });
+            let store = Store::open(root.join(indexes.to_string())).unwrap();
+            store.use_native_checks();
+            let r = Reference::parse(&format!("{host}/nested:1")).unwrap();
+            (test_client().pull(&store, &r, &platform, &|_| {}), store, top_digest, all_index_digests)
+        };
+        for indexes in [1, 2, 3] {
+            let (image, store, top, all_indexes) = pull(indexes);
+            let image = image.unwrap_or_else(|e| panic!("{indexes} indexes: {e}"));
+            assert_eq!(image.digest, sha256_digest(&manifest));
+            assert_eq!(image.index_digest, Some(top));
+            // Every outer and intermediate index blob is stored, pinned by image_referenced_digests,
+            // preserved across prune_blobs, and cleaned up when the image is removed.
+            let refs = store.image_referenced_digests(&image);
+            for d in &all_indexes {
+                assert!(store.blob_size(d).is_some(), "index {d} must be stored (depth={indexes})");
+                assert!(refs.iter().any(|r| r == d), "index {d} must be referenced (depth={indexes})");
+                assert!(store.image_owns_manifest_digest(&image, d), "image must own index {d}");
+            }
+            let _ = store.prune_unreferenced_blobs(&[]).unwrap();
+            for d in &all_indexes {
+                assert!(store.blob_size(d).is_some(), "prune_unreferenced_blobs must retain index {d} while image exists");
+            }
+            store.remove_image(&image.name).unwrap();
+            for d in &all_indexes {
+                assert!(store.blob_size(d).is_none(), "remove_image must delete index {d}");
+            }
+        }
+        let err = pull(crate::oci::MAX_INDEX_DEPTH + 1).0.unwrap_err();
+        assert!(err.to_string().contains("nested too deeply"), "{err}");
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// Every kind of layer a registry serves pulls, alone, after a layer of
